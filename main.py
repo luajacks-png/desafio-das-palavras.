@@ -434,11 +434,41 @@ def enviar(chat_id, mensagem):
     })
 
 
+# NOVO FORMATO: UMA BARRINHA SEPARADA PARA CADA LETRA.
+# ENTRE UMA PALAVRA E OUTRA, HÁ UM ESPAÇO MAIOR.
+
+def formatar_mascara(resposta, letras_reveladas=None):
+    if letras_reveladas is None:
+        letras_reveladas = set()
+
+    resultado = []
+    anterior_era_letra = False
+
+    for i, caractere in enumerate(resposta):
+        if caractere.isalnum():
+            if anterior_era_letra:
+                resultado.append(" ")
+
+            if i in letras_reveladas:
+                resultado.append(caractere)
+            else:
+                resultado.append("_")
+
+            anterior_era_letra = True
+
+        else:
+            if caractere.isspace():
+                resultado.append("   ")
+            else:
+                resultado.append(caractere)
+
+            anterior_era_letra = False
+
+    return "".join(resultado)
+
+
 def mascara_inicial(resposta):
-    return "".join(
-        "_" if caractere.isalnum() else caractere
-        for caractere in resposta
-    )
+    return formatar_mascara(resposta)
 
 
 def revelar_letra(resposta, letras_reveladas):
@@ -465,17 +495,7 @@ def revelar_letra(resposta, letras_reveladas):
         escolhidas = random.sample(escondidas, quantidade)
         letras_reveladas.update(escolhidas)
 
-    resultado = ""
-
-    for i, caractere in enumerate(resposta):
-        if not caractere.isalnum():
-            resultado += caractere
-        elif i in letras_reveladas:
-            resultado += caractere
-        else:
-            resultado += "_"
-
-    return resultado
+    return formatar_mascara(resposta, letras_reveladas)
 
 
 def mostrar_partida(chat_id):
@@ -611,7 +631,7 @@ def pular_tema(chat_id):
     enviar(
         chat_id,
         "⏭️ TEMA PULADO!\n\n"
-        f"O tema **{nome_tema}** foi encerrado.\n"
+        f"O tema {nome_tema} foi encerrado.\n"
         "Nenhum ponto foi acrescentado por este tema."
     )
 
