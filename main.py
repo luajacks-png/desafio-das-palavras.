@@ -50,6 +50,20 @@ TEMAS = [
 {"nome":"Novelas brasileiras","dica":"Novelas brasileiras famosas","respostas":["Avenida Brasil","O Clone","Chocolate com Pimenta","Senhora do Destino","Alma Gêmea","Caminho das Índias","Cheias de Charme","Carrossel","Rebelde","Verdades Secretas"]},
 {"nome":"Filmes famosos dos anos 90","dica":"Filmes famosos dos anos 90","respostas":["Titanic","Jurassic Park","Matilda","O Rei Leão","Esqueceram de Mim","Uma Linda Mulher","Toy Story","Ghost","Jumanji","MIB"]},
 {"nome":"Novelas dos anos 2000","dica":"Novelas famosas dos anos 2000","respostas":["O Clone","Chocolate com Pimenta","Senhora do Destino","Alma Gêmea","Belíssima","Páginas da Vida","Caminho das Índias","Caras e Bocas"]},
+{"nome":"Cantores internacionais","dica":"Cantores internacionais famosos","respostas":["Justin Bieber","Harry Styles","The Weeknd","Bruno Mars","Ed Sheeran","Shawn Mendes","Zayn Malik","Charlie Puth","Drake","Post Malone"]},
+{"nome":"Cantores brasileiros","dica":"Cantores brasileiros famosos","respostas":["Luan Santana","Jão","Gusttavo Lima","Thiaguinho","Seu Jorge","Michel Teló","Lulu Santos","Djavan","Wesley Safadão","Mumuzinho"]},
+{"nome":"Cantoras internacionais","dica":"Cantoras internacionais famosas","respostas":["Taylor Swift","Ariana Grande","Lady Gaga","Rihanna","Beyoncé","Lana Del Rey","Dua Lipa","Billie Eilish","Adele","Sabrina Carpenter"]},
+{"nome":"Cantoras brasileiras","dica":"Cantoras brasileiras famosas","respostas":["Anitta","Ivete Sangalo","Marília Mendonça","Ludmilla","IZA","Sandy","Luísa Sonza","Pabllo Vittar","Claudia Leitte","Gloria Groove"]},
+{"nome":"Bandas famosas","dica":"Bandas famosas nacionais e internacionais","respostas":["Coldplay","Imagine Dragons","One Direction","Maroon 5","Queen","Nirvana","Paramore","BTS","RBD","Skank"]},
+{"nome":"Atores internacionais","dica":"Atores internacionais conhecidos","respostas":["Leonardo DiCaprio","Brad Pitt","Johnny Depp","Tom Cruise","Ryan Gosling","Robert Downey Jr","Chris Evans","Adam Sandler","Joaquin Phoenix","Timothée Chalamet"]},
+{"nome":"Atores brasileiros","dica":"Atores brasileiros conhecidos","respostas":["Wagner Moura","Cauã Reymond","Rodrigo Santoro","Selton Mello","Chay Suede","Lázaro Ramos","Fábio Assunção","Rômulo Estrela","Reynaldo Gianecchini","Murilo Benício"]},
+{"nome":"Atrizes internacionais","dica":"Atrizes internacionais conhecidas","respostas":["Angelina Jolie","Jennifer Aniston","Anne Hathaway","Emma Watson","Margot Robbie","Zendaya","Scarlett Johansson","Meryl Streep","Natalie Portman","Sydney Sweeney"]},
+{"nome":"Atrizes brasileiras","dica":"Atrizes brasileiras conhecidas","respostas":["Fernanda Montenegro","Marina Ruy Barbosa","Bruna Marquezine","Taís Araújo","Débora Falabella","Adriana Esteves","Grazi Massafera","Camila Pitanga","Isis Valverde","Alice Wegmann"]},
+{"nome":"Jogadores de futebol brasileiros","dica":"Jogadores de futebol brasileiros","respostas":["Neymar","Vinícius Júnior","Ronaldo Fenômeno","Ronaldinho Gaúcho","Rivaldo","Kaká","Richarlison","Endrick","Rodrygo","Casemiro"]},
+{"nome":"Jogadores de futebol internacionais","dica":"Jogadores de futebol internacionais","respostas":["Lionel Messi","Cristiano Ronaldo","Kylian Mbappé","Erling Haaland","Mohamed Salah","Luka Modrić","Kevin De Bruyne","Harry Kane","Jude Bellingham","Zlatan Ibrahimović"]},
+{"nome":"Jogadoras de futebol","dica":"Jogadoras de futebol famosas","respostas":["Marta","Formiga","Debinha","Cristiane","Alexia Putellas","Aitana Bonmatí","Megan Rapinoe","Sam Kerr","Mia Hamm","Lauren James"]},
+{"nome":"Times de futebol brasileiros","dica":"Times de futebol do Brasil","respostas":["Corinthians","Palmeiras","São Paulo","Santos","Flamengo","Vasco","Fluminense","Botafogo","Grêmio","Internacional"]},
+{"nome":"Times de futebol internacionais","dica":"Times de futebol de outros países","respostas":["Real Madrid","Barcelona","Manchester City","Manchester United","Liverpool","Chelsea","Arsenal","Bayern de Munique","PSG","Juventus"]},
 ]
 
 # Estado em memória (reiniciar o Render apaga partidas e ranking).
@@ -59,6 +73,7 @@ isso_partidas = {}
 emoji_partidas = {}
 bullshit_partidas = {}
 uno_partidas = {}
+vd_partidas = {}  # participantes e rodada de Verdade ou Desafio por grupo
 
 # ------------------------------------------------------------------
 # TELEGRAM / UTILITÁRIOS
@@ -124,8 +139,22 @@ def revelar_letra(resposta, letras):
     if qtd: letras.update(random.sample(escondidas,qtd))
     return formatar_mascara(resposta,letras)
 
+def categoria_tema(nome):
+    n=nome.lower()
+    if n.startswith(("músicas", "cantores", "cantoras", "bandas")): return "musica"
+    if n.startswith("personagens de") or n.startswith("personagens da"): return "personagens_series"
+    if n.startswith("séries"): return "series"
+    if n.startswith("filmes"): return "filmes"
+    if n.startswith(("atores", "atrizes")): return "atores"
+    if "futebol" in n or n.startswith("times de futebol"): return "futebol"
+    if n.startswith("novelas"): return "novelas"
+    return n.split()[0]
+
 def escolher_tema(chat_id):
-    op=[t for t in TEMAS if t["nome"] != ultimo_tema.get(str(chat_id))]
+    anterior=ultimo_tema.get(str(chat_id))
+    categoria_anterior=categoria_tema(anterior) if anterior else None
+    op=[t for t in TEMAS if categoria_tema(t["nome"]) != categoria_anterior]
+    if not op: op=[t for t in TEMAS if t["nome"] != anterior]
     if not op: op=TEMAS
     t=random.choice(op); ultimo_tema[str(chat_id)]=t["nome"]; return t
 
@@ -476,9 +505,119 @@ def escolher_cor_uno(g,uid,cor):
     return "Cor escolhida!"
 
 # ------------------------------------------------------------------
+# VERDADE OU DESAFIO
+# ------------------------------------------------------------------
+VERDADES = [
+    "Qual foi a maior vergonha que você já passou?",
+    "Qual mania sua quase ninguém conhece?",
+    "Qual foi a maior mentira boba que você já contou?",
+    "Qual música você ama, mas tem vergonha de admitir?",
+    "Qual foi a coisa mais impulsiva que você já fez?",
+    "Quem do grupo você escolheria para uma viagem de última hora?",
+    "Quem do grupo você acha que sobreviveria melhor em uma ilha deserta?",
+    "Quem do grupo você beijaria? Só responda se estiver confortável.",
+    "Já teve algum crush em alguém daqui? Se quiser, conte quem.",
+    "Quem do grupo você acha mais estiloso(a)?",
+    "Qual foi o encontro mais estranho que você já teve?",
+    "Já stalkeou alguém por muito tempo?",
+    "Qual foi a desculpa mais esfarrapada que você já usou para sair de um rolê?",
+    "Qual personagem fictício seria seu par perfeito?",
+    "Qual é uma opinião sua que sempre gera discussão?",
+    "Se pudesse trocar de vida com alguém por um dia, quem seria?",
+    "Qual foi a última coisa que te fez rir até chorar?",
+    "Qual talento inútil você gostaria de ter?",
+    "Qual foi a maior gafe que você já cometeu em público?",
+    "Se tivesse que apagar um aplicativo do celular para sempre, qual seria?",
+    "Qual foi a coisa mais infantil que você fez recentemente?",
+    "Quem do grupo seria o pior companheiro de reality show? Por quê?",
+    "Qual segredo inofensivo você nunca contou ao grupo?",
+    "Qual foi a maior loucura que já fez por amizade?",
+    "Se sua vida fosse uma novela, qual seria o título?",
+]
+DESAFIOS = [
+    "Faça uma declaração dramática de amor para um objeto que estiver perto de você.",
+    "Mande no grupo uma cantada tão ruim que dê a volta e fique boa.",
+    "Fale como apresentador(a) de reality show até sua próxima mensagem.",
+    "Escreva uma frase normal como se estivesse tendo um surto de novela mexicana.",
+    "Mande três emojis que resumam sua personalidade e deixe o grupo adivinhar.",
+    "Imite por texto uma pessoa muito famosa e deixe o grupo tentar descobrir.",
+    "Conte uma história inventada de 3 linhas em que você é um(a) vilão(ã).",
+    "Escolha alguém do grupo e faça um elogio sincero.",
+    "Troque sua foto de perfil por um meme por 10 minutos (se quiser).",
+    "Mande um áudio de até 10 segundos cantando o refrão de uma música (se puder).",
+    "Escreva uma mensagem como se estivesse terminando um namoro com sua comida favorita.",
+    "Faça uma propaganda exagerada de um objeto que está ao seu alcance.",
+    "Use apenas emojis para contar como foi seu dia; o grupo tenta decifrar.",
+    "Escreva uma cantada usando o nome de alguém do grupo, sem marcar se a pessoa não quiser.",
+    "Finja que está concorrendo à presidência do grupo e faça seu discurso.",
+    "Mande uma frase motivacional como se fosse um coach muito dramático.",
+    "Descreva seu último lanche como se fosse uma crítica gastronômica chique.",
+    "Faça uma cena de ciúmes de novela, totalmente fictícia, em uma única mensagem.",
+    "__SORTEAR_ALVO__duelo de trava-línguas; os dois podem passar.",
+    "Peça para outro participante escolher um emoji e invente uma história com ele.",
+    "Faça uma rima improvisada com o nome de outro participante.",
+    "Mande uma mensagem de bom dia como se fosse um(a) rei/rainha medieval.",
+    "Escreva uma mini declaração de amor para o Icarus como se fosse protagonista de novela.",
+]
+DESAFIO_RARO = "Posta na nota do Instagram: ‘Eu amo o Icarus ❤️’. Depois volte aqui e confirme se cumpriu! O bot não consegue publicar por você."
+
+def vd_entrar(chat_id, usuario):
+    g=str(chat_id); p=vd_partidas.setdefault(g,{"jogadores":[],"rodada":None})
+    uid=str(usuario.get("id"))
+    if any(j["id"]==uid for j in p["jogadores"]): return enviar(chat_id,"Você já está na lista do Verdade ou Desafio!")
+    p["jogadores"].append({"id":uid,"nome":nome_jogador(usuario),"username":usuario.get("username")})
+    enviar(chat_id,f"🙋 {nome_jogador(usuario)} entrou no Verdade ou Desafio! ({len(p['jogadores'])} participantes)")
+
+def vd_sair(chat_id, usuario):
+    g=str(chat_id); p=vd_partidas.get(g); uid=str(usuario.get("id"))
+    if not p or not any(j["id"]==uid for j in p["jogadores"]): return enviar(chat_id,"Você não está na lista do Verdade ou Desafio.")
+    p["jogadores"]=[j for j in p["jogadores"] if j["id"]!=uid]
+    enviar(chat_id,"Você saiu da lista do Verdade ou Desafio.")
+
+def vd_iniciar(chat_id):
+    g=str(chat_id); p=vd_partidas.get(g)
+    if not p or len(p["jogadores"])<2: return enviar(chat_id,"Entrem primeiro com /entrar. São necessários pelo menos 2 participantes.")
+    if p.get("rodada"): return enviar(chat_id,"Já existe uma rodada em andamento. A pessoa sorteada precisa escolher ou passar.")
+    escolhido=random.choice(p["jogadores"])
+    p["rodada"]={"uid":escolhido["id"],"nome":escolhido["nome"],"fase":"escolha"}
+    enviar(chat_id,f"🎲 VERDADE OU DESAFIO!\n\nA pessoa sorteada foi: {escolhido['nome']}!\nEscolha uma opção:",[[botao("💬 Verdade",f"vd:v:{g}"),botao("🔥 Desafio",f"vd:d:{g}")]])
+
+def vd_escolher(chat_id, uid, tipo):
+    g=str(chat_id); p=vd_partidas.get(g); rodada=p.get("rodada") if p else None
+    if not rodada: return "Não há rodada ativa. Use /vd."
+    if rodada["uid"]!=str(uid): return "Só a pessoa sorteada pode escolher."
+    if rodada["fase"]!="escolha": return "Você já escolheu nesta rodada."
+    rodada["fase"]=tipo
+    if tipo=="v":
+        pergunta=random.choice(VERDADES); rodada["tipo"]="verdade"; rodada["texto"]=pergunta
+        enviar(chat_id,f"💬 VERDADE para {rodada['nome']}:\n\n{pergunta}\n\nResponda no grupo e confirme ou passe.",[[botao("✅ Respondi",f"vd:ok:{g}"),botao("⏭️ Passar",f"vd:pass:{g}")]])
+    else:
+        desafio=DESAFIO_RARO if random.random()<0.035 else random.choice(DESAFIOS)
+        if desafio.startswith("__SORTEAR_ALVO__"):
+            outros=[j for j in p["jogadores"] if j["id"]!=str(uid)]
+            if outros:
+                alvo=random.choice(outros)
+                mencao="@"+alvo["username"] if alvo.get("username") else alvo["nome"]
+                desafio=f"{mencao}, você foi escolhido(a)! Faça um duelo de trava-línguas com {rodada['nome']}; os dois podem passar."
+            else:
+                desafio="Faça um trava-línguas três vezes seguidas sem errar (ou passe)."
+        rodada["tipo"]="desafio"; rodada["texto"]=desafio
+        enviar(chat_id,f"🔥 DESAFIO para {rodada['nome']}:\n\n{desafio}\n\nVocê pode cumprir ou passar.",[[botao("✅ Cumpri",f"vd:ok:{g}"),botao("⏭️ Passar",f"vd:pass:{g}")]])
+    return "Escolha registrada!"
+
+def vd_finalizar(chat_id, uid, cumpriu):
+    g=str(chat_id); p=vd_partidas.get(g); r=p.get("rodada") if p else None
+    if not r: return "Não há rodada ativa."
+    if r["uid"]!=str(uid): return "Só a pessoa sorteada pode confirmar ou passar."
+    nome=r["nome"]; p["rodada"]=None
+    enviar(chat_id,(f"✅ {nome} confirmou que cumpriu/respondeu!" if cumpriu else f"⏭️ {nome} preferiu passar. Tudo certo!")+"\n\nUse /vd para sortear a próxima pessoa.")
+    return "Rodada encerrada!"
+
+# ------------------------------------------------------------------
 # AJUDA E PROCESSAMENTO DE MENSAGENS
 # ------------------------------------------------------------------
 AJUDA=("🎮 MANUAL DOS JOGOS\n\n"
+"💬 VERDADE OU DESAFIO\nNo grupo: /entrar para participar, /sair para sair e /vd para sortear alguém. A pessoa sorteada escolhe Verdade ou Desafio pelos botões e pode passar. Para entrar no sorteio, cada participante precisa se cadastrar.\n\n"
 "🔤 DESAFIO DAS PALAVRAS\nNo grupo: /jogar inicia um tema aleatório. Respondam como 1. Sorry. /dica revela letras de todas as respostas (até 3 dicas); /pular 1 pula uma resposta; /pulartema troca o tema; /temas lista os temas. Pontos por acerto: 20, 15, 10 ou 5 conforme as dicas usadas.\n\n"
 "🤔 ISSO OU AQUILO\nNo grupo: /issoouaquilo. Cada pessoa vota mandando 1 ou 2. O bot sorteia secretamente a opção vencedora. /resultado encerra a votação e revela quem ganhou 10 pontos. Cada pessoa só vota uma vez.\n\n"
 "🎭 ACERTE PELO EMOJI\nNo grupo: /emoji. Descubram o filme/série representado pelos emojis. A primeira pessoa que acertar ganha 10 pontos. Depois use /emoji para outro desafio.\n\n"
@@ -535,6 +674,9 @@ def processar_mensagem(m):
     elif cmd=="/entrarbullshit": entrar_bullshit(cid,user)
     elif cmd=="/comecarbullshit": comecar_bullshit(cid)
     elif cmd in ("/duvidar","/mentira"): desafiar_bs(cid,user)
+    elif cmd=="/entrar": vd_entrar(cid,user)
+    elif cmd=="/sair": vd_sair(cid,user)
+    elif cmd=="/vd": vd_iniciar(cid)
     elif cmd=="/uno": criar_uno(cid,user)
     elif cmd=="/entraruno": entrar_uno(cid,user)
     elif cmd=="/comecaruno": comecar_uno(cid)
@@ -562,7 +704,12 @@ def processar_callback(c):
     data=c.get("data",""); user=c.get("from",{}); uid=str(user.get("id")); msg=c.get("message",{}); chat_id=msg.get("chat",{}).get("id"); cbid=c.get("id")
     try:
         partes=data.split(":"); acao=partes[0]
-        if acao=="bs_join":
+        if acao=="vd":
+            if partes[1] in ("v","d"):
+                editar_callback(cbid,vd_escolher(chat_id,uid,partes[1]))
+            elif partes[1] in ("ok","pass"):
+                editar_callback(cbid,vd_finalizar(chat_id,uid,partes[1]=="ok"))
+        elif acao=="bs_join":
             entrar_bullshit(chat_id,user); editar_callback(cbid,"Pedido processado!")
         elif acao=="uno_join":
             entrar_uno(chat_id,user); editar_callback(cbid,"Pedido processado!")
@@ -591,7 +738,7 @@ def processar_callback(c):
         print("Erro callback:",e); editar_callback(cbid,"Ops! Não consegui processar. Tente novamente.")
 
 @app.route("/",methods=["GET"])
-def inicio(): return "Desafio das Palavras está funcionando!"
+def inicio(): return "Bot de jogos está funcionando!"
 
 @app.route("/webhook",methods=["POST"])
 def webhook():
