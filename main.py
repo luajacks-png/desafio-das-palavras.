@@ -5,7 +5,6 @@ import json
 import random
 import unicodedata
 import urllib.request
-import urllib.error
 from flask import Flask, request
 
 app = Flask(__name__)
@@ -18,185 +17,392 @@ RENDER_URL = os.environ.get("RENDER_EXTERNAL_URL")
 
 API_URL = f"https://api.telegram.org/bot{BOT_TOKEN}/"
 
-# Cada tema tem uma dica geral e uma lista de respostas.
+
 TEMAS = [
     {
         "nome": "Músicas do Justin Bieber",
         "dica": "Músicas do Justin Bieber",
         "respostas": [
-            "Sorry",
-            "Baby",
-            "Love Yourself",
-            "Ghost",
-            "Peaches",
-            "Yummy",
-            "What Do You Mean",
-            "Never Say Never",
-            "Company",
-            "Intentions",
+            "Sorry", "Baby", "Love Yourself", "Ghost",
+            "Peaches", "Yummy", "What Do You Mean",
+            "Never Say Never", "Company", "Intentions",
         ],
     },
     {
         "nome": "Músicas do Zayn Malik",
         "dica": "Músicas do Zayn Malik",
         "respostas": [
-            "Pillowtalk",
-            "Dusk Till Dawn",
-            "I Dont Wanna Live Forever",
-            "Let Me",
-            "Sour Diesel",
-            "Better",
-            "Vibez",
-            "Like I Would",
+            "Pillowtalk", "Dusk Till Dawn",
+            "I Dont Wanna Live Forever", "Let Me",
+            "Sour Diesel", "Better", "Vibez", "Like I Would",
         ],
     },
     {
         "nome": "Músicas da Lady Gaga",
         "dica": "Músicas da Lady Gaga",
         "respostas": [
-            "Poker Face",
-            "Bad Romance",
-            "Just Dance",
-            "Alejandro",
-            "Paparazzi",
-            "Telephone",
-            "Born This Way",
-            "Shallow",
-            "Judas",
+            "Poker Face", "Bad Romance", "Just Dance",
+            "Alejandro", "Paparazzi", "Telephone",
+            "Born This Way", "Shallow", "Judas",
         ],
     },
     {
         "nome": "Músicas da Lana Del Rey",
         "dica": "Músicas da Lana Del Rey",
         "respostas": [
-            "Summertime Sadness",
-            "Young and Beautiful",
-            "Born to Die",
-            "Video Games",
-            "Blue Jeans",
-            "West Coast",
-            "Love",
-            "Brooklyn Baby",
+            "Summertime Sadness", "Young and Beautiful",
+            "Born to Die", "Video Games", "Blue Jeans",
+            "West Coast", "Love", "Brooklyn Baby",
         ],
     },
     {
         "nome": "Séries da Netflix",
         "dica": "Séries da Netflix",
         "respostas": [
-            "Stranger Things",
-            "Dark",
-            "Round 6",
-            "La Casa de Papel",
-            "Bridgerton",
-            "You",
-            "Wandinha",
-            "Elite",
-            "The Witcher",
-            "Lupin",
+            "Stranger Things", "Dark", "Round 6",
+            "La Casa de Papel", "Bridgerton", "You",
+            "Wandinha", "Elite", "The Witcher", "Lupin",
         ],
     },
     {
         "nome": "Séries famosas de 2016",
         "dica": "Séries famosas de 2016",
         "respostas": [
-            "Stranger Things",
-            "Westworld",
-            "The Crown",
-            "This Is Us",
-            "Lucifer",
-            "The Good Place",
-            "Atlanta",
-            "Billions",
+            "Stranger Things", "Westworld", "The Crown",
+            "This Is Us", "Lucifer", "The Good Place",
+            "Atlanta", "Billions",
         ],
     },
     {
         "nome": "Filmes famosos",
         "dica": "Filmes famosos",
         "respostas": [
-            "Titanic",
-            "Avatar",
-            "Interestelar",
-            "Coringa",
-            "A Origem",
-            "Harry Potter",
-            "Vingadores",
-            "Barbie",
-            "Frozen",
-            "Crepúsculo",
+            "Titanic", "Avatar", "Interestelar", "Coringa",
+            "A Origem", "Harry Potter", "Vingadores",
+            "Barbie", "Frozen", "Crepúsculo",
         ],
     },
     {
         "nome": "Animais",
         "dica": "Animais conhecidos",
         "respostas": [
-            "Girafa",
-            "Elefante",
-            "Canguru",
-            "Pinguim",
-            "Golfinho",
-            "Tartaruga",
-            "Leopardo",
-            "Flamingo",
+            "Girafa", "Elefante", "Canguru", "Pinguim",
+            "Golfinho", "Tartaruga", "Leopardo", "Flamingo",
         ],
     },
     {
         "nome": "Comidas",
         "dica": "Comidas populares",
         "respostas": [
-            "Lasanha",
-            "Strogonoff",
-            "Escondidinho",
-            "Panqueca",
-            "Feijoada",
-            "Brigadeiro",
-            "Coxinha",
-            "Churrasco",
+            "Lasanha", "Strogonoff", "Escondidinho",
+            "Panqueca", "Feijoada", "Brigadeiro",
+            "Coxinha", "Churrasco",
         ],
     },
     {
         "nome": "Profissões",
         "dica": "Profissões conhecidas",
         "respostas": [
-            "Arquiteto",
-            "Veterinário",
-            "Enfermeiro",
-            "Bombeiro",
-            "Jornalista",
-            "Advogado",
-            "Dentista",
-            "Fotógrafo",
+            "Arquiteto", "Veterinário", "Enfermeiro",
+            "Bombeiro", "Jornalista", "Advogado",
+            "Dentista", "Fotógrafo",
         ],
     },
     {
         "nome": "Objetos",
         "dica": "Objetos do dia a dia",
         "respostas": [
-            "Abajur",
-            "Liquidificador",
-            "Guarda-chuva",
-            "Fone de ouvido",
-            "Ventilador",
-            "Carregador",
-            "Espelho",
-            "Controle remoto",
+            "Abajur", "Liquidificador", "Guarda-chuva",
+            "Fone de ouvido", "Ventilador", "Carregador",
+            "Espelho", "Controle remoto",
+        ],
+    },
+
+    # PERSONAGENS: CADA SÉRIE TEM SEU PRÓPRIO TEMA
+
+    {
+        "nome": "Personagens de Grey's Anatomy",
+        "dica": "Personagens de Grey's Anatomy",
+        "respostas": [
+            "Meredith Grey", "Derek Shepherd", "Cristina Yang",
+            "Alex Karev", "Miranda Bailey", "Mark Sloan",
+            "Lexie Grey", "Addison Montgomery", "Jackson Avery",
+            "Callie Torres",
+        ],
+    },
+    {
+        "nome": "Personagens de Diário de um Vampiro",
+        "dica": "Personagens de Diário de um Vampiro",
+        "respostas": [
+            "Elena Gilbert", "Damon Salvatore", "Stefan Salvatore",
+            "Bonnie Bennett", "Caroline Forbes", "Klaus Mikaelson",
+            "Katherine Pierce", "Jeremy Gilbert", "Elijah Mikaelson",
+            "Tyler Lockwood",
+        ],
+    },
+    {
+        "nome": "Personagens de Lucifer",
+        "dica": "Personagens da série Lucifer",
+        "respostas": [
+            "Lucifer Morningstar", "Chloe Decker", "Mazikeen",
+            "Amenadiel", "Dan Espinoza", "Ella Lopez",
+            "Linda Martin", "Charlotte Richards", "Eve",
+        ],
+    },
+    {
+        "nome": "Personagens de Friends",
+        "dica": "Personagens da série Friends",
+        "respostas": [
+            "Rachel Green", "Monica Geller", "Phoebe Buffay",
+            "Ross Geller", "Chandler Bing", "Joey Tribbiani",
+        ],
+    },
+    {
+        "nome": "Personagens de Gossip Girl",
+        "dica": "Personagens de Gossip Girl",
+        "respostas": [
+            "Serena van der Woodsen", "Blair Waldorf",
+            "Chuck Bass", "Nate Archibald", "Dan Humphrey",
+            "Jenny Humphrey", "Georgina Sparks",
+            "Lily van der Woodsen",
+        ],
+    },
+    {
+        "nome": "Personagens de Pretty Little Liars",
+        "dica": "Personagens de Pretty Little Liars",
+        "respostas": [
+            "Aria Montgomery", "Spencer Hastings", "Hanna Marin",
+            "Emily Fields", "Alison DiLaurentis",
+            "Mona Vanderwaal", "Ezra Fitz", "Toby Cavanaugh",
+        ],
+    },
+    {
+        "nome": "Personagens de Supernatural",
+        "dica": "Personagens de Supernatural",
+        "respostas": [
+            "Dean Winchester", "Sam Winchester", "Castiel",
+            "Crowley", "Bobby Singer", "Rowena MacLeod",
+            "Jack Kline", "Lucifer",
+        ],
+    },
+    {
+        "nome": "Personagens de The Walking Dead",
+        "dica": "Personagens de The Walking Dead",
+        "respostas": [
+            "Rick Grimes", "Daryl Dixon", "Michonne",
+            "Carol Peletier", "Glenn Rhee", "Maggie Greene",
+            "Negan", "Carl Grimes", "Judith Grimes",
+        ],
+    },
+    {
+        "nome": "Personagens de La Casa de Papel",
+        "dica": "Personagens de La Casa de Papel",
+        "respostas": [
+            "Tóquio", "Professor", "Berlim", "Nairóbi",
+            "Rio", "Denver", "Helsinque", "Estocolmo",
+            "Moscou", "Palermo",
+        ],
+    },
+    {
+        "nome": "Personagens de Stranger Things",
+        "dica": "Personagens de Stranger Things",
+        "respostas": [
+            "Eleven", "Mike Wheeler", "Dustin Henderson",
+            "Lucas Sinclair", "Max Mayfield", "Will Byers",
+            "Steve Harrington", "Nancy Wheeler", "Eddie Munson",
+        ],
+    },
+    {
+        "nome": "Personagens de Bridgerton",
+        "dica": "Personagens de Bridgerton",
+        "respostas": [
+            "Daphne Bridgerton", "Anthony Bridgerton",
+            "Kate Sharma", "Benedict Bridgerton",
+            "Colin Bridgerton", "Penelope Featherington",
+            "Eloise Bridgerton", "Rainha Charlotte",
+        ],
+    },
+    {
+        "nome": "Personagens de Prison Break",
+        "dica": "Personagens de Prison Break",
+        "respostas": [
+            "Michael Scofield", "Lincoln Burrows",
+            "Sara Tancredi", "Fernando Sucre",
+            "Theodore Bagwell", "Alexander Mahone",
+            "Brad Bellick", "Veronica Donovan",
+        ],
+    },
+    {
+        "nome": "Personagens de Teen Wolf",
+        "dica": "Personagens de Teen Wolf",
+        "respostas": [
+            "Scott McCall", "Stiles Stilinski",
+            "Derek Hale", "Lydia Martin", "Allison Argent",
+            "Malia Tate", "Liam Dunbar", "Theo Raeken",
+        ],
+    },
+    {
+        "nome": "Personagens de The Originals",
+        "dica": "Personagens de The Originals",
+        "respostas": [
+            "Klaus Mikaelson", "Elijah Mikaelson",
+            "Rebekah Mikaelson", "Hayley Marshall",
+            "Marcel Gerard", "Davina Claire",
+            "Kol Mikaelson", "Freya Mikaelson",
+        ],
+    },
+    {
+        "nome": "Personagens de The 100",
+        "dica": "Personagens de The 100",
+        "respostas": [
+            "Clarke Griffin", "Bellamy Blake",
+            "Octavia Blake", "Raven Reyes",
+            "John Murphy", "Lexa", "Lincoln",
+            "Jasper Jordan", "Monty Green",
+        ],
+    },
+    {
+        "nome": "Personagens de How I Met Your Mother",
+        "dica": "Personagens de How I Met Your Mother",
+        "respostas": [
+            "Ted Mosby", "Robin Scherbatsky",
+            "Barney Stinson", "Lily Aldrin",
+            "Marshall Eriksen", "Tracy McConnell",
+        ],
+    },
+    {
+        "nome": "Personagens de The Big Bang Theory",
+        "dica": "Personagens de The Big Bang Theory",
+        "respostas": [
+            "Sheldon Cooper", "Leonard Hofstadter",
+            "Penny", "Howard Wolowitz", "Raj Koothrappali",
+            "Amy Farrah Fowler", "Bernadette Rostenkowski",
+        ],
+    },
+
+    # TEMAS NOVOS
+
+    {
+        "nome": "Memes famosos",
+        "dica": "Memes que ficaram famosos na internet",
+        "respostas": [
+            "Nazaré confusa", "Chloe confusa", "Gretchen",
+            "É verdade esse bilete", "Que deselegante",
+            "Stonks", "Trollface", "Doge",
+        ],
+    },
+    {
+        "nome": "Celebridades brasileiras",
+        "dica": "Famosos brasileiros",
+        "respostas": [
+            "Anitta", "Neymar", "Bruna Marquezine",
+            "Virginia Fonseca", "Xuxa", "Ivete Sangalo",
+            "Tatá Werneck", "Whindersson Nunes",
+            "Maisa", "Sabrina Sato",
+        ],
+    },
+    {
+        "nome": "Músicas dos anos 2000",
+        "dica": "Músicas famosas dos anos 2000",
+        "respostas": [
+            "Toxic", "Umbrella", "Hips Dont Lie",
+            "Crazy in Love", "Yeah", "Complicated",
+            "In the End", "Fergalicious",
+            "I Gotta Feeling", "Poker Face",
+        ],
+    },
+    {
+        "nome": "Músicas dos anos 2010",
+        "dica": "Músicas famosas dos anos 2010",
+        "respostas": [
+            "Sorry", "Shape of You", "Hello", "Roar",
+            "Shake It Off", "Uptown Funk", "Despacito",
+            "Someone Like You", "Counting Stars", "Royals",
+        ],
+    },
+    {
+        "nome": "Personagens da Disney",
+        "dica": "Personagens famosos da Disney",
+        "respostas": [
+            "Mickey", "Minnie", "Elsa", "Anna", "Simba",
+            "Ariel", "Cinderela", "Mulan", "Rapunzel",
+            "Stitch", "Aladdin", "Branca de Neve",
+        ],
+    },
+    {
+        "nome": "Filmes de terror famosos",
+        "dica": "Filmes de terror conhecidos",
+        "respostas": [
+            "Invocação do Mal", "It", "Pânico", "A Freira",
+            "O Exorcista", "A Órfã", "Jogos Mortais",
+            "Atividade Paranormal", "Halloween", "Annabelle",
+        ],
+    },
+    {
+        "nome": "Marcas famosas",
+        "dica": "Marcas conhecidas",
+        "respostas": [
+            "Nike", "Adidas", "Apple", "Samsung",
+            "Coca-Cola", "McDonalds", "Disney",
+            "Netflix", "Natura", "Lego", "Gucci", "Amazon",
+        ],
+    },
+    {
+        "nome": "Aplicativos de celular",
+        "dica": "Aplicativos populares",
+        "respostas": [
+            "WhatsApp", "Instagram", "TikTok", "Facebook",
+            "YouTube", "Spotify", "Pinterest", "Uber",
+            "iFood", "Telegram", "Netflix", "Snapchat",
+        ],
+    },
+    {
+        "nome": "Novelas brasileiras",
+        "dica": "Novelas brasileiras famosas",
+        "respostas": [
+            "Avenida Brasil", "O Clone", "Chocolate com Pimenta",
+            "Senhora do Destino", "Alma Gêmea",
+            "Caminho das Índias", "Cheias de Charme",
+            "Carrossel", "Rebelde", "Verdades Secretas",
+        ],
+    },
+    {
+        "nome": "Filmes famosos dos anos 90",
+        "dica": "Filmes famosos dos anos 90",
+        "respostas": [
+            "Titanic", "Jurassic Park", "Matilda",
+            "O Rei Leão", "Esqueceram de Mim",
+            "Uma Linda Mulher", "Toy Story", "Ghost",
+            "Jumanji", "MIB",
+        ],
+    },
+    {
+        "nome": "Novelas dos anos 2000",
+        "dica": "Novelas famosas dos anos 2000",
+        "respostas": [
+            "O Clone", "Chocolate com Pimenta",
+            "Senhora do Destino", "Alma Gêmea",
+            "Belíssima", "Páginas da Vida",
+            "Caminho das Índias", "Caras e Bocas",
         ],
     },
 ]
 
-# Dados temporários das partidas.
-# Serão reiniciados se o serviço reiniciar.
+
+# Dados temporários: são perdidos se o serviço reiniciar.
 partidas = {}
 pontuacoes = {}
+ultimo_tema = {}
 
 
 def normalizar(texto):
     texto = texto.lower().strip()
     texto = unicodedata.normalize("NFD", texto)
     texto = "".join(
-        c for c in texto if unicodedata.category(c) != "Mn"
+        c for c in texto
+        if unicodedata.category(c) != "Mn"
     )
-    texto = re.sub(r"[^a-z0-9]", "", texto)
-    return texto
+    return re.sub(r"[^a-z0-9]", "", texto)
 
 
 def telegram(metodo, dados):
@@ -228,18 +434,36 @@ def enviar(chat_id, mensagem):
     })
 
 
+def mascara_inicial(resposta):
+    return "".join(
+        "_" if caractere.isalnum() else caractere
+        for caractere in resposta
+    )
+
+
 def revelar_letra(resposta, letras_reveladas):
-    letras = [
+    posicoes = [
         i for i, caractere in enumerate(resposta)
         if caractere.isalnum()
     ]
 
     escondidas = [
-        i for i in letras if i not in letras_reveladas
+        i for i in posicoes
+        if i not in letras_reveladas
     ]
 
-    if escondidas:
-        quantidade = min(2, len(escondidas))
+    # Palavras curtas recebem uma letra por dica.
+    # Palavras maiores recebem até duas letras.
+    tamanho = len(posicoes)
+    quantidade = 1 if tamanho <= 4 else 2
+
+    # Nunca revelar a palavra inteira.
+    quantidade = min(
+        quantidade,
+        max(0, len(escondidas) - 1)
+    )
+
+    if quantidade > 0:
         escolhidas = random.sample(escondidas, quantidade)
         letras_reveladas.update(escolhidas)
 
@@ -271,14 +495,30 @@ def mostrar_partida(chat_id):
     mensagem += (
         "\nResponda com o número e a resposta.\n"
         "Exemplo: 1. Sorry\n\n"
-        "Peça letras com /dica 1"
+        "💡 Use /dica para revelar letras de todas as respostas.\n"
+        "⏭️ Use /pular 1 para pular um número.\n"
+        "🏆 Use /ranking para ver a pontuação."
     )
 
     enviar(chat_id, mensagem)
 
 
+def escolher_tema(chat_id):
+    temas_disponiveis = [
+        tema for tema in TEMAS
+        if tema["nome"] != ultimo_tema.get(chat_id)
+    ]
+
+    if not temas_disponiveis:
+        temas_disponiveis = TEMAS
+
+    tema = random.choice(temas_disponiveis)
+    ultimo_tema[chat_id] = tema["nome"]
+    return tema
+
+
 def iniciar_partida(chat_id):
-    tema = random.choice(TEMAS)
+    tema = escolher_tema(chat_id)
 
     quantidade = random.randint(
         3, min(7, len(tema["respostas"]))
@@ -293,12 +533,8 @@ def iniciar_partida(chat_id):
     for resposta in respostas:
         itens.append({
             "resposta": resposta,
-            "mascara": "".join(
-                "_" if c.isalnum() else c
-                for c in resposta
-            ),
+            "mascara": mascara_inicial(resposta),
             "letras": set(),
-            "dicas": 0,
             "resolvido": False,
         })
 
@@ -307,6 +543,8 @@ def iniciar_partida(chat_id):
         "itens": itens,
         "acertos": 0,
         "total": quantidade,
+        "dicas_usadas": 0,
+        "finalizada": False,
     }
 
     mostrar_partida(chat_id)
@@ -324,14 +562,61 @@ def nome_jogador(usuario):
     return nome
 
 
+def resposta_correta(texto, resposta, tema):
+    digitada = normalizar(texto)
+    oficial = normalizar(resposta)
+
+    if digitada == oficial:
+        return True
+
+    # Em temas de personagens, também aceita o primeiro nome.
+    if tema["nome"].startswith("Personagens de "):
+        primeiro_nome = normalizar(resposta.split()[0])
+
+        if digitada == primeiro_nome:
+            return True
+
+    return False
+
+
+def finalizar_partida(chat_id):
+    partida = partidas.get(chat_id)
+
+    if not partida or partida["finalizada"]:
+        return
+
+    partida["finalizada"] = True
+
+    enviar(
+        chat_id,
+        "🏆 FIM DA RODADA!\n"
+        "Todas as respostas foram resolvidas!\n\n"
+        f"Tema: {partida['tema']['nome']}"
+    )
+
+    mostrar_ranking(chat_id)
+
+    enviar(chat_id, "🎲 Preparando o próximo tema...")
+    iniciar_partida(chat_id)
+
+
 def pontuar(chat_id, usuario, numero_item):
     partida = partidas[chat_id]
+
+    if partida["finalizada"]:
+        return
+
     item = partida["itens"][numero_item]
 
-    jogador_id = str(usuario["id"])
-    jogador_nome = nome_jogador(usuario)
+    if item["resolvido"]:
+        return
 
-    pontos = max(1, 5 - item["dicas"])
+    tabela_pontos = [20, 15, 10, 5]
+    dicas_usadas = partida["dicas_usadas"]
+    pontos = tabela_pontos[dicas_usadas]
+
+    jogador_id = str(usuario.get("id", "desconhecido"))
+    jogador_nome = nome_jogador(usuario)
 
     if chat_id not in pontuacoes:
         pontuacoes[chat_id] = {}
@@ -342,8 +627,9 @@ def pontuar(chat_id, usuario, numero_item):
             "pontos": 0,
         }
 
-    pontuacoes[chat_id][jogador_id]["nome"] = jogador_nome
-    pontuacoes[chat_id][jogador_id]["pontos"] += pontos
+    jogador = pontuacoes[chat_id][jogador_id]
+    jogador["nome"] = jogador_nome
+    jogador["pontos"] += pontos
 
     item["resolvido"] = True
     partida["acertos"] += 1
@@ -357,21 +643,15 @@ def pontuar(chat_id, usuario, numero_item):
     )
 
     if partida["acertos"] == partida["total"]:
-        enviar(
-            chat_id,
-            "🏆 FIM DA RODADA!\n"
-            "Todas as respostas foram descobertas!\n\n"
-            "Digite /jogar para uma nova rodada."
-        )
+        finalizar_partida(chat_id)
 
 
 def verificar_resposta(chat_id, usuario, texto):
-    if chat_id not in partidas:
+    partida = partidas.get(chat_id)
+
+    if not partida or partida["finalizada"]:
         return
 
-    partida = partidas[chat_id]
-
-    # Resposta numerada: 1. Sorry
     correspondencia = re.match(
         r"^\s*(\d+)\s*[.)\-:]\s*(.+?)\s*$",
         texto
@@ -390,65 +670,77 @@ def verificar_resposta(chat_id, usuario, texto):
         if item["resolvido"]:
             return
 
-        if normalizar(resposta) == normalizar(item["resposta"]):
+        if resposta_correta(
+            resposta, item["resposta"], partida["tema"]
+        ):
             pontuar(chat_id, usuario, indice)
 
         return
 
-    # Também aceita resposta sem número se houver
-    # apenas uma resposta possível correspondente.
-    resposta_normalizada = normalizar(texto)
+    # Também aceita resposta sem número quando for possível
+    # identificar uma única resposta correspondente.
+    possiveis = []
 
     for indice, item in enumerate(partida["itens"]):
         if item["resolvido"]:
             continue
 
-        if resposta_normalizada == normalizar(item["resposta"]):
-            pontuar(chat_id, usuario, indice)
-            return
+        if resposta_correta(
+            texto, item["resposta"], partida["tema"]
+        ):
+            possiveis.append(indice)
+
+    if len(possiveis) == 1:
+        pontuar(chat_id, usuario, possiveis[0])
 
 
-def pedir_dica(chat_id, texto):
-    if chat_id not in partidas:
-        enviar(chat_id, "Não há rodada ativa. Digite /jogar.")
+def pedir_dica(chat_id):
+    partida = partidas.get(chat_id)
+
+    if not partida or partida["finalizada"]:
+        enviar(chat_id, "Não há rodada ativa.")
         return
 
-    partes = texto.split()
-
-    if len(partes) < 2 or not partes[1].isdigit():
-        enviar(chat_id, "Use assim: /dica 1")
+    if partida["dicas_usadas"] >= 3:
+        enviar(
+            chat_id,
+            "🚫 As 3 dicas desta rodada já foram utilizadas!"
+        )
         return
 
-    numero = int(partes[1])
-    partida = partidas[chat_id]
+    partida["dicas_usadas"] += 1
+    numero_dica = partida["dicas_usadas"]
 
-    if numero < 1 or numero > len(partida["itens"]):
-        enviar(chat_id, "Esse número não existe nesta rodada.")
-        return
-
-    item = partida["itens"][numero - 1]
-
-    if item["resolvido"]:
-        enviar(chat_id, "Esse desafio já foi resolvido!")
-        return
-
-    item["dicas"] += 1
-
-    item["mascara"] = revelar_letra(
-        item["resposta"],
-        item["letras"]
+    mensagem = (
+        f"🔎 DICA {numero_dica} DE 3\n\n"
+        "Letras reveladas das respostas ainda não descobertas:\n\n"
     )
 
-    enviar(
-        chat_id,
-        f"🔎 Dica do número {numero}:\n"
-        f"{item['mascara']}"
+    for numero, item in enumerate(partida["itens"], start=1):
+        if item["resolvido"]:
+            continue
+
+        item["mascara"] = revelar_letra(
+            item["resposta"],
+            item["letras"]
+        )
+
+        mensagem += f"{numero}. {item['mascara']}\n"
+
+    tabela_pontos = [20, 15, 10, 5]
+    mensagem += (
+        f"\n💰 Acertando agora: "
+        f"{tabela_pontos[numero_dica]} pontos por resposta."
     )
+
+    enviar(chat_id, mensagem)
 
 
 def pular_item(chat_id, texto):
-    if chat_id not in partidas:
-        enviar(chat_id, "Não há rodada ativa. Digite /jogar.")
+    partida = partidas.get(chat_id)
+
+    if not partida or partida["finalizada"]:
+        enviar(chat_id, "Não há rodada ativa.")
         return
 
     partes = texto.split()
@@ -458,7 +750,6 @@ def pular_item(chat_id, texto):
         return
 
     numero = int(partes[1])
-    partida = partidas[chat_id]
 
     if numero < 1 or numero > len(partida["itens"]):
         enviar(chat_id, "Esse número não existe nesta rodada.")
@@ -480,18 +771,14 @@ def pular_item(chat_id, texto):
     )
 
     if partida["acertos"] == partida["total"]:
-        enviar(
-            chat_id,
-            "🏆 FIM DA RODADA!\n"
-            "Digite /jogar para jogar novamente."
-        )
+        finalizar_partida(chat_id)
 
 
 def mostrar_ranking(chat_id):
     jogadores = pontuacoes.get(chat_id, {})
 
     if not jogadores:
-        enviar(chat_id, "Ainda não há pontuações!")
+        enviar(chat_id, "🏆 Ainda não há pontuações!")
         return
 
     ordenados = sorted(
@@ -500,7 +787,7 @@ def mostrar_ranking(chat_id):
         reverse=True
     )
 
-    mensagem = "🏆 RANKING\n\n"
+    mensagem = "🏆 RANKING ATUALIZADO\n\n"
 
     for posicao, jogador in enumerate(ordenados, start=1):
         mensagem += (
@@ -525,18 +812,25 @@ def processar_mensagem(mensagem):
         enviar(
             chat_id,
             "🎮 Olá! Eu sou o Desafio das Palavras!\n\n"
-            "Digite /jogar para começar.\n"
-            "/dica 1 — revelar letras\n"
-            "/pular 1 — revelar a resposta\n"
+            "Digite /jogar para começar.\n\n"
+            "/dica — revelar letras de todas as respostas\n"
+            "/pular 1 — pular uma resposta\n"
             "/ranking — ver a pontuação\n"
             "/temas — ver os temas disponíveis"
         )
 
     elif comando == "/jogar":
-        iniciar_partida(chat_id)
+        if chat_id in partidas and not partidas[chat_id]["finalizada"]:
+            enviar(
+                chat_id,
+                "Já existe uma rodada em andamento! "
+                "Terminem ou pulem as respostas para começar outra."
+            )
+        else:
+            iniciar_partida(chat_id)
 
     elif comando == "/dica":
-        pedir_dica(chat_id, texto)
+        pedir_dica(chat_id)
 
     elif comando == "/pular":
         pular_item(chat_id, texto)
@@ -548,7 +842,10 @@ def processar_mensagem(mensagem):
         lista = "\n".join(
             f"• {tema['nome']}" for tema in TEMAS
         )
-        enviar(chat_id, "📚 Temas disponíveis:\n\n" + lista)
+        enviar(
+            chat_id,
+            "📚 TEMAS DISPONÍVEIS:\n\n" + lista
+        )
 
     elif not texto.startswith("/"):
         verificar_resposta(chat_id, usuario, texto)
@@ -561,15 +858,21 @@ def inicio():
 
 @app.route("/webhook", methods=["POST"])
 def webhook():
-    if request.headers.get("X-Telegram-Bot-Api-Secret-Token") != WEBHOOK_SECRET:
+    if (
+        request.headers.get(
+            "X-Telegram-Bot-Api-Secret-Token"
+        ) != WEBHOOK_SECRET
+    ):
         return "Não autorizado", 403
 
     dados = request.get_json(silent=True) or {}
-
     mensagem = dados.get("message")
 
     if mensagem:
-        processar_mensagem(mensagem)
+        try:
+            processar_mensagem(mensagem)
+        except Exception as erro:
+            print("Erro ao processar mensagem:", erro)
 
     return "OK", 200
 
@@ -588,5 +891,4 @@ def configurar_webhook():
     })
 
 
-# Configura o webhook quando o Render iniciar o aplicativo.
 configurar_webhook()
