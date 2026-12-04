@@ -452,8 +452,6 @@ def revelar_letra(resposta, letras_reveladas):
         if i not in letras_reveladas
     ]
 
-    # Palavras curtas recebem uma letra por dica.
-    # Palavras maiores recebem até duas letras.
     tamanho = len(posicoes)
     quantidade = 1 if tamanho <= 4 else 2
 
@@ -497,6 +495,7 @@ def mostrar_partida(chat_id):
         "Exemplo: 1. Sorry\n\n"
         "💡 Use /dica para revelar letras de todas as respostas.\n"
         "⏭️ Use /pular 1 para pular um número.\n"
+        "⏭️ Use /pulartema para trocar o tema inteiro.\n"
         "🏆 Use /ranking para ver a pontuação."
     )
 
@@ -569,7 +568,6 @@ def resposta_correta(texto, resposta, tema):
     if digitada == oficial:
         return True
 
-    # Em temas de personagens, também aceita o primeiro nome.
     if tema["nome"].startswith("Personagens de "):
         primeiro_nome = normalizar(resposta.split()[0])
 
@@ -590,13 +588,36 @@ def finalizar_partida(chat_id):
     enviar(
         chat_id,
         "🏆 FIM DA RODADA!\n"
-        "Todas as respostas foram resolvidas!\n\n"
+        "Todos os desafios desta rodada foram encerrados!\n\n"
         f"Tema: {partida['tema']['nome']}"
     )
 
     mostrar_ranking(chat_id)
 
     enviar(chat_id, "🎲 Preparando o próximo tema...")
+    iniciar_partida(chat_id)
+
+
+def pular_tema(chat_id):
+    partida = partidas.get(chat_id)
+
+    if not partida or partida["finalizada"]:
+        enviar(chat_id, "Não há tema ativo para pular.")
+        return
+
+    nome_tema = partida["tema"]["nome"]
+    partida["finalizada"] = True
+
+    enviar(
+        chat_id,
+        "⏭️ TEMA PULADO!\n\n"
+        f"O tema **{nome_tema}** foi encerrado.\n"
+        "Nenhum ponto foi acrescentado por este tema."
+    )
+
+    mostrar_ranking(chat_id)
+
+    enviar(chat_id, "🎲 Sorteando um novo tema...")
     iniciar_partida(chat_id)
 
 
@@ -677,8 +698,6 @@ def verificar_resposta(chat_id, usuario, texto):
 
         return
 
-    # Também aceita resposta sem número quando for possível
-    # identificar uma única resposta correspondente.
     possiveis = []
 
     for indice, item in enumerate(partida["itens"]):
@@ -815,6 +834,7 @@ def processar_mensagem(mensagem):
             "Digite /jogar para começar.\n\n"
             "/dica — revelar letras de todas as respostas\n"
             "/pular 1 — pular uma resposta\n"
+            "/pulartema — pular o tema inteiro\n"
             "/ranking — ver a pontuação\n"
             "/temas — ver os temas disponíveis"
         )
@@ -824,7 +844,7 @@ def processar_mensagem(mensagem):
             enviar(
                 chat_id,
                 "Já existe uma rodada em andamento! "
-                "Terminem ou pulem as respostas para começar outra."
+                "Terminem ou pulem o tema para começar outra."
             )
         else:
             iniciar_partida(chat_id)
@@ -834,6 +854,9 @@ def processar_mensagem(mensagem):
 
     elif comando == "/pular":
         pular_item(chat_id, texto)
+
+    elif comando == "/pulartema":
+        pular_tema(chat_id)
 
     elif comando == "/ranking":
         mostrar_ranking(chat_id)
